@@ -1,8 +1,3 @@
-<?php
-    $error = $_SESSION['form_error'] ?? null;
-    unset($_SESSION['form_error']);
-?>
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -22,9 +17,7 @@
         <div class="form-card">
             <h1>Logowanie</h1>
 
-            <?php if ($error): ?>
-                <p class="form-error"><?= htmlspecialchars($error) ?></p>
-            <?php endif; ?>
+            <?php require __DIR__ . '/partials/form_error.php'; ?>
 
             <form method="post" action="<?= BASE_URL ?>/login">
                 <?= \App\Csrf::field() ?>

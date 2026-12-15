@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-use http\Client\Curl\User;
+use App\Flash;
 
 abstract class Controller
 {
@@ -15,7 +15,7 @@ abstract class Controller
 
     protected function redirectWithError(string $path, string $message): never
     {
-        $_SESSION['form_error'] = $message;
+        Flash::set($message);
         $this->redirect($path);
     }
 
