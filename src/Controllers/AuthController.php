@@ -5,30 +5,27 @@ namespace App\Controllers;
 
 use App\Models\LoginAttempt;
 use App\Models\User;
-use App\Csrf;
 
-class AuthController
+class AuthController extends Controller
 {
     public function showLoginForm(): void
     {
-        require_once __DIR__ . '/../../views/login.php';
+        $this->render('login');
     }
 
     public function showRegisterForm(): void
     {
-        require_once __DIR__ . '/../../views/register.php';
+        $this->render('register');
     }
 
     public function login(): void
     {
 
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-        $emailKey = mb_substr(strtolower(trim($_POST['email'] ?? '')), 0, 255);
+        $ip = $this->clientIp();
+        $emailKey = mb_substr(mb_strtolower(trim($_POST['email'] ?? '')), 0, 255);
 
         if (LoginAttempt::isBlocked('login', $ip, $emailKey)) {
-            $_SESSION['form_error'] = 'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za 15 minut.';
-            header('Location: ' . BASE_URL . '/login');
-            exit();
+            $this->redirectWihtError('/login', 'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za 15 minut.');
         }
 
         $email = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
@@ -41,9 +38,7 @@ class AuthController
 
         if (!$email || $password === '' || !$user || !password_verify($password, $user['password'])) {
             LoginAttempt::record('login', $ip, $emailKey);
-            $_SESSION['form_error'] = 'Nieprawidłowy e-mail lub hasło.';
-            header('Location: ' . BASE_URL . '/login');
-            exit();
+            $this->redirectWihtError('/login', 'Nieprawidłowy e-mail lub hasło.');
         }
 
         LoginAttempt::clear('login', $ip, $emailKey);
@@ -53,12 +48,10 @@ class AuthController
 
     public function register(): void
     {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        $ip = $this->clientIp();
 
         if (LoginAttempt::isBlocked('register', $ip)) {
-            $_SESSION['form_error'] = 'Zbyt wiele prób rejestracji. Spróbuj ponownie za godzinę.';
-            header('Location: ' . BASE_URL . '/register');
-            exit();
+            $this->redirectWihtError('/register', 'Zbyt wiele prób rejestracji. Spróbuj ponownie za godzinę.');
         }
 
         LoginAttempt::record('register', $ip);
@@ -79,20 +72,15 @@ class AuthController
             default                               => null,
         };
 
-
-
         if ($error) {
-            $_SESSION['form_error'] = $error;
-            header('Location: ' . BASE_URL . '/register');
-            exit();
+            $this->redirectWihtError('/register', $error);
         }
+
         try {
             $id = User::create($name, $email, $password);
         } catch (\PDOException $e) {
             if ($e->getCode() === '23000') {
-                $_SESSION['form_error'] = 'Konto z tym adresem e-mail już istnieje.';
-                header('Location: ' . BASE_URL . '/register');
-                exit();
+                $this->redirectWihtError('/register', 'Konto z tym adresem e-mail już istnieje.');
             }
             throw $e;
         }
@@ -120,8 +108,7 @@ class AuthController
 
         session_destroy();
 
-        header('Location: ' . BASE_URL . '/');
-        exit();
+        $this->redirect('/');
     }
 
     private function startSession(array $user): void
@@ -129,7 +116,6 @@ class AuthController
         session_regenerate_id(true);
         $_SESSION['userId'] = (int) $user['id'];
         $_SESSION['userRole'] = $user['role'];
-        unset($_SESSION['form_error']);
     }
 
     private function redirectAfterLogin(): void
@@ -137,11 +123,9 @@ class AuthController
         if (!empty($_SESSION['pending_join_code'])) {
             $code = $_SESSION['pending_join_code'];
             unset($_SESSION['pending_join_code']);
-            header('Location: ' . BASE_URL . '/dolacz/' . rawurldecode($code));
-            exit();
+            $this->redirect('/dolacz/' . rawurlencode($code));
         }
 
-        header('Location: ' . BASE_URL . '/plans');
-        exit();
+        $this->redirect('/plans');
     }
 }

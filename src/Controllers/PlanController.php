@@ -5,38 +5,20 @@ namespace App\Controllers;
 use App\ErrorPage;
 use App\Models\LoginAttempt;
 use App\Models\Plan;
-use App\Csrf;
 use App\Models\Schedule;
 
-class PlanController
+class PlanController extends Controller
 {
-    private function requireLogin(): int
-    {
-        if (empty($_SESSION['userId'])) {
-            header('Location: ' . BASE_URL . '/login');
-            exit;
-        }
-        return (int) $_SESSION['userId'];
-    }
-
-    private function redirect(string $path): never
-    {
-        header('Location: ' . BASE_URL . $path);
-        exit;
-    }
-
     public function chooser(): void
     {
         $userId = $this->requireLogin();
-        $plany = Plan::forUser($userId);
-
-        require __DIR__ . '/../../views/plans/chooser.php';
+        $this->render('/plans/chooser', ['plany' => Plan::forUser($userId)]);
     }
 
     public function showCreate(): void
     {
         $this->requireLogin();
-        require __DIR__ . '/../../views/plans/create.php';
+        $this->render('/plans/create');
     }
 
     public function create(): void
@@ -45,8 +27,7 @@ class PlanController
         $name = trim($_POST['name'] ?? '');
 
         if ($name === '' || mb_strlen($name) > 120) {
-            $_SESSION['form_error'] = 'Podaj nazwę planu (maks. 120 znaków).';
-            $this->redirect('/plans/create');
+            $this->redirectWihtError('/plans/create', 'Podaj nazwę planu (maks. 120 znaków).');
         }
 
         $planId = Plan::create($name, $userId);
@@ -56,7 +37,7 @@ class PlanController
     public function showJoin(): void
     {
         $this->requireLogin();
-        require __DIR__ . '/../../views/plans/join.php';
+        $this->render('/plans/join');
     }
 
     public function join(): void
@@ -81,14 +62,35 @@ class PlanController
             $this->redirect('/plan/' . $plan['id']);
         }
 
-        $inviteCode = strtoupper(trim($code));
-        require __DIR__ . '/../../views/plans/confirm_join.php';
+        $this->render('plans/confirm_join', [
+            'plan' => $plan,
+            'inviteCode' => strtoupper(trim($code)),
+        ]);
     }
 
     public function confirmJoin(string $code): void
     {
         $userId = $this->requireLogin();
         $this->joinWithCode($userId, $code);
+    }
+
+    private function joinWithCode(int $userId, string $code): never
+    {
+        $ip = $this->clientIp();
+
+        if (LoginAttempt::isBlocked('join', $ip)) {
+            $this->redirectWihtError('/plans/join', 'Zbyt wiele błędnych kodów. Spróbuj ponownie za 15 minut.');
+        }
+
+        $plan = Plan::findByCode($code);
+
+        if (!$plan) {
+            LoginAttempt::record('join', $ip);
+            $this->redirectWihtError('/plans/join', 'Nie znaleziono planu o takim kodzie.');
+        }
+
+        Plan::addMember((int) $plan['id'], $userId);
+        $this->redirect('/plan/' . $plan['id']);
     }
 
     public function regenerateCode(string $id): void
@@ -104,27 +106,6 @@ class PlanController
         $this->redirect('/plan/' . $planId);
     }
 
-    private function joinWithCode(int $userId, string $code): never
-    {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-
-        if (LoginAttempt::isBlocked('join', $ip)) {
-            $_SESSION['form_error'] = 'Zbyt wiele błędnych kodów. Spróbuj ponownie za 15 minut.';
-            $this->redirect('/plans/join');
-        }
-
-        $plan = Plan::findByCode($code);
-
-        if (!$plan) {
-            LoginAttempt::record('join', $ip);
-            $_SESSION['form_error'] = 'Nie znaleziono planu o takim kodzie';
-            $this->redirect('/plans/join');
-        }
-
-        Plan::addMember((int) $plan['id'], $userId);
-        $this->redirect('/plan/' . $plan['id']);
-    }
-
     public function show(string $id): void
     {
         $userId = $this->requireLogin();
@@ -137,11 +118,12 @@ class PlanController
             ErrorPage::show(404, 'Nie znaleziono planu','Ten plan nie istnieje albo nie masz do niego dostępu.');
         }
 
-        $users = $members;
-        $isOwner = Plan::isOwner($planId, $userId);
-        $schedule = Schedule::forPlan($planId);
-
-        require __DIR__ . '/../../views/dashboard.php';
+        $this->render('dashboard', [
+            'plan' => $plan,
+            'userId' => $members,
+            'isOwner' => Plan::isOwner($planId, $userId),
+            'schedule' => Schedule::forPlan($planId),
+        ]);
     }
 
     public function removeMember(string $id, string $memberId): void
@@ -185,22 +167,14 @@ class PlanController
         if ($target === 0) {
             Schedule::clear($planId,$week);
         } else {
-            $memberIds = array_column(Plan::members($planId), 'id');
-            if (!in_array($target, array_map('intval', $memberIds), true)) {
+            $memberIds = array_map('intval', array_column(Plan::members($planId), 'id'));
+            if (!in_array($target, $memberIds, true)) {
                 $this->json(['ok' => false], 422);
             }
             Schedule::set($planId, $week, $target);
         }
 
         $this->json(['ok' => true]);
-    }
-
-    public function json(array $data, int $status = 200): never
-    {
-        http_response_code($status);
-        header('Content-Type: application/json');
-        echo json_encode($data);
-        exit;
     }
 
 }
