@@ -13,7 +13,7 @@ abstract class Controller
         exit();
     }
 
-    protected function redirectWihtError(string $path, string $message): never
+    protected function redirectWithError(string $path, string $message): never
     {
         $_SESSION['form_error'] = $message;
         $this->redirect($path);

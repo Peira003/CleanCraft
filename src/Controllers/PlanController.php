@@ -27,7 +27,7 @@ class PlanController extends Controller
         $name = trim($_POST['name'] ?? '');
 
         if ($name === '' || mb_strlen($name) > 120) {
-            $this->redirectWihtError('/plans/create', 'Podaj nazwę planu (maks. 120 znaków).');
+            $this->redirectWithError('/plans/create', 'Podaj nazwę planu (maks. 120 znaków).');
         }
 
         $planId = Plan::create($name, $userId);
@@ -79,14 +79,14 @@ class PlanController extends Controller
         $ip = $this->clientIp();
 
         if (LoginAttempt::isBlocked('join', $ip)) {
-            $this->redirectWihtError('/plans/join', 'Zbyt wiele błędnych kodów. Spróbuj ponownie za 15 minut.');
+            $this->redirectWithError('/plans/join', 'Zbyt wiele błędnych kodów. Spróbuj ponownie za 15 minut.');
         }
 
         $plan = Plan::findByCode($code);
 
         if (!$plan) {
             LoginAttempt::record('join', $ip);
-            $this->redirectWihtError('/plans/join', 'Nie znaleziono planu o takim kodzie.');
+            $this->redirectWithError('/plans/join', 'Nie znaleziono planu o takim kodzie.');
         }
 
         Plan::addMember((int) $plan['id'], $userId);

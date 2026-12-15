@@ -25,7 +25,7 @@ class AuthController extends Controller
         $emailKey = mb_substr(mb_strtolower(trim($_POST['email'] ?? '')), 0, 255);
 
         if (LoginAttempt::isBlocked('login', $ip, $emailKey)) {
-            $this->redirectWihtError('/login', 'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za 15 minut.');
+            $this->redirectWithError('/login', 'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za 15 minut.');
         }
 
         $email = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
@@ -38,7 +38,7 @@ class AuthController extends Controller
 
         if (!$email || $password === '' || !$user || !password_verify($password, $user['password'])) {
             LoginAttempt::record('login', $ip, $emailKey);
-            $this->redirectWihtError('/login', 'Nieprawidłowy e-mail lub hasło.');
+            $this->redirectWithError('/login', 'Nieprawidłowy e-mail lub hasło.');
         }
 
         LoginAttempt::clear('login', $ip, $emailKey);
@@ -51,7 +51,7 @@ class AuthController extends Controller
         $ip = $this->clientIp();
 
         if (LoginAttempt::isBlocked('register', $ip)) {
-            $this->redirectWihtError('/register', 'Zbyt wiele prób rejestracji. Spróbuj ponownie za godzinę.');
+            $this->redirectWithError('/register', 'Zbyt wiele prób rejestracji. Spróbuj ponownie za godzinę.');
         }
 
         LoginAttempt::record('register', $ip);
@@ -73,14 +73,14 @@ class AuthController extends Controller
         };
 
         if ($error) {
-            $this->redirectWihtError('/register', $error);
+            $this->redirectWithError('/register', $error);
         }
 
         try {
             $id = User::create($name, $email, $password);
         } catch (\PDOException $e) {
             if ($e->getCode() === '23000') {
-                $this->redirectWihtError('/register', 'Konto z tym adresem e-mail już istnieje.');
+                $this->redirectWithError('/register', 'Konto z tym adresem e-mail już istnieje.');
             }
             throw $e;
         }
