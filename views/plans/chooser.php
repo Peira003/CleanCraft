@@ -4,19 +4,6 @@
  * @var array $plany
  */
 ?>
-
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Twoje plany</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/base.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/forms.css">
-</head>
-<body>
-    <?php require __DIR__ . '/../partials/header.php'; ?>
-
     <main>
         <div class="form-card wide">
             <?php if(empty($plany)): ?>
@@ -46,7 +33,3 @@
             </div>
         </div>
     </main>
-
-    <?php require __DIR__ . '/../partials/footer.php'; ?>
-</body>
-</html>

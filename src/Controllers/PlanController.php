@@ -12,13 +12,13 @@ class PlanController extends Controller
     public function chooser(): void
     {
         $userId = $this->requireLogin();
-        $this->render('/plans/chooser', ['plany' => Plan::forUser($userId)]);
+        $this->render('plans/chooser', ['plany' => Plan::forUser($userId)], ['title' => 'Twoje plany', 'styles' => ['forms']]);
     }
 
     public function showCreate(): void
     {
         $this->requireLogin();
-        $this->render('/plans/create');
+        $this->render('plans/create', [], ['title' => 'Utwórz plan', 'styles' => ['forms']]);
     }
 
     public function create(): void
@@ -37,7 +37,7 @@ class PlanController extends Controller
     public function showJoin(): void
     {
         $this->requireLogin();
-        $this->render('/plans/join');
+        $this->render('plans/join', [], ['title' => 'Dołącz do planu', 'styles' => ['forms']]);
     }
 
     public function join(): void
@@ -65,7 +65,9 @@ class PlanController extends Controller
         $this->render('plans/confirm_join', [
             'plan' => $plan,
             'inviteCode' => strtoupper(trim($code)),
-        ]);
+        ],
+        ['title' => 'Dołącz do planu', 'styles' => ['forms']]
+        );
     }
 
     public function confirmJoin(string $code): void
@@ -120,10 +122,14 @@ class PlanController extends Controller
 
         $this->render('dashboard', [
             'plan' => $plan,
-            'userId' => $members,
+            'users' => $members,
             'isOwner' => Plan::isOwner($planId, $userId),
             'schedule' => Schedule::forPlan($planId),
-        ]);
+        ],
+        ['title' => $plan['name'],
+        'styles' => ['dashboard'],
+        'scripts' => ['modal', 'kalendarz']]
+        );
     }
 
     public function removeMember(string $id, string $memberId): void

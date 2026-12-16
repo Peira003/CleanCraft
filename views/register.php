@@ -1,18 +1,3 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CleanCraft - Rejestracja</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/base.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/forms.css?>">
-</head>
-<body>
-    <?php
-        $showBackButton = true;
-        require __DIR__ . '/partials/header.php';
-    ?>
-
     <main>
         <div class="form-card">
             <h1>Załóż konto</h1>
@@ -39,8 +24,3 @@
             <p class="form-link">Masz już konto? <a href="<?= BASE_URL ?>/login">Zaloguj się</a></p>
         </div>
     </main>
-
-
-    <?php require __DIR__ . '/partials/footer.php'; ?>
-</body>
-</html>

@@ -1,10 +1,8 @@
 <?php
 /**
- * @var bool|null $showBackButtonLogin
+ * @var string|null $backUrl
  */
-$showBackButtonLogin = $showBackButtonLogin ?? false;
 ?>
-
 
 <header>
     <a href="<?= BASE_URL ?>/" class="logo">CleanCraft</a>
@@ -17,8 +15,8 @@ $showBackButtonLogin = $showBackButtonLogin ?? false;
         </ul>
     </nav>
 
-    <?php if ($showBackButtonLogin): ?>
-        <a href="<?= BASE_URL ?>/" class="back-btn">Wróć</a>
+    <?php if ($backUrl): ?>
+        <a href="<?= BASE_URL . $backUrl ?>" class="back-btn">Wróć</a>
     <?php elseif (!empty($_SESSION['userId'])) : ?>
         <form method="post" action="<?= BASE_URL ?>/logout">
             <?= \App\Csrf::field() ?>

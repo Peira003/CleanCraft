@@ -10,12 +10,12 @@ class AuthController extends Controller
 {
     public function showLoginForm(): void
     {
-        $this->render('login');
+        $this->render('login', [], ['title' => 'CleanCraft - Logowanie', 'styles' => ['forms'], 'backUrl' => '/']);
     }
 
     public function showRegisterForm(): void
     {
-        $this->render('register');
+        $this->render('register', [], ['title' => 'CleanCraft - Rejestracja', 'styles' => ['forms'], 'backUrl' => '/login']);
     }
 
     public function login(): void

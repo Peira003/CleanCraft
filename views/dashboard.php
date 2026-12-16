@@ -3,25 +3,12 @@
  * @var array $plan
  * @var array $users
  * @var bool $isOwner
+ * @var array $schedule
  */
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $inviteLink = $scheme . '://' . $_SERVER['HTTP_HOST'] . BASE_URL . '/dolacz/' . $plan['invite_code'];
 ?>
-
-
-<!doctype html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars($plan['name']) ?></title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/base.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/dashboard.css">
-</head>
-<body>
-    <?php require __DIR__ . '/partials/header.php'; ?>
-
     <main class="dashboardLayout">
         <section class="panelCard">
             <div class="kalendarzNaglowek">
@@ -125,7 +112,3 @@ $inviteLink = $scheme . '://' . $_SERVER['HTTP_HOST'] . BASE_URL . '/dolacz/' . 
             'schedule' => (object) $schedule,
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;
     </script>
-    <script src="<?= BASE_URL ?>/js/modal.js"></script>
-    <script src="<?= BASE_URL ?>/js/kalendarz.js"></script>
-</body>
-</html>

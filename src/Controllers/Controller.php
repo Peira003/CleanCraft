@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Flash;
+use App\View;
 
 abstract class Controller
 {
@@ -40,9 +41,8 @@ abstract class Controller
         return $_SERVER['REMOTE_ADDR'] ?? '';
     }
 
-    protected function render(string $view, array $data = []): void
+    protected function render(string $view, array $data = [], array $page = []): void
     {
-        extract($data, EXTR_SKIP);
-        require __DIR__ . '/../../views/' . $view . '.php';
+        View::render($view, $data, $page);
     }
 }
